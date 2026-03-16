@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'timer_screen.dart';
 
 void main() {
   runApp(const DriveTimeApp());
@@ -11,43 +13,113 @@ class DriveTimeApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: TimerScreen(),
+      theme: ThemeData(
+        scaffoldBackgroundColor: Colors.white,
+        textTheme: const TextTheme(
+          bodyMedium: TextStyle(color: Colors.black),
+        ),
+      ),
+      home: const TimerSetupScreen(),
     );
   }
 }
 
-class TimerScreen extends StatelessWidget {
+class TimerSetupScreen extends StatefulWidget {
+  const TimerSetupScreen({super.key});
+
+  @override
+  State<TimerSetupScreen> createState() => _TimerSetupScreenState();
+}
+
+class _TimerSetupScreenState extends State<TimerSetupScreen> {
+  int hours = 0;
+  int minutes = 0;
+  int seconds = 0;
+
+  Widget buildPicker(int max, Function(int) onSelected) {
+    return Expanded(
+      child: CupertinoPicker(
+        itemExtent: 40,
+        onSelectedItemChanged: onSelected,
+        children: List.generate(
+          max,
+              (index) => Center(
+            child: Text(
+              index.toString().padLeft(2, '0'),
+              style: const TextStyle(fontSize: 28),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void startTimer() {
+    int totalSeconds = hours * 3600 + minutes * 60 + seconds;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TimerScreen(totalSeconds: totalSeconds),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[300],
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: const [
-            SizedBox(height: 80),
+      appBar: AppBar(
+        title: const Text("DriveTime Timer"),
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+        elevation: 0,
+      ),
+      body: Column(
+        children: [
+          const SizedBox(height: 40),
 
-            // 제목
-            Text(
-              "목적지까지..",
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
+          // Picker
+          SizedBox(
+            height: 200,
+            child: Row(
+              children: [
+                buildPicker(24, (value) {
+                  setState(() {
+                    hours = value;
+                  });
+                }),
+                buildPicker(60, (value) {
+                  setState(() {
+                    minutes = value;
+                  });
+                }),
+                buildPicker(60, (value) {
+                  setState(() {
+                    seconds = value;
+                  });
+                }),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 40),
+
+          // Start Button
+          ElevatedButton(
+            onPressed: startTimer,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.black,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 40,
+                vertical: 15,
               ),
             ),
-
-            SizedBox(height: 10),
-
-            // 타이머
-            Text(
-              "00:00:00",
-              style: TextStyle(
-                fontSize: 48,
-                fontWeight: FontWeight.w900,
-              ),
+            child: const Text(
+              "Start Driving",
+              style: TextStyle(fontSize: 18, color: Colors.white),
             ),
-          ],
-        ),
+          )
+        ],
       ),
     );
   }
